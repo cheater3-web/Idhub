@@ -1,0 +1,84 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+local rainbowLabel = Instance.new("TextLabel")
+rainbowLabel.Parent = ScreenGui
+rainbowLabel.Size = UDim2.new(0, 300, 0, 40)
+rainbowLabel.Position = UDim2.new(0.5, -150, 0, 10)
+rainbowLabel.AnchorPoint = Vector2.new(0.5, 0)
+rainbowLabel.BackgroundTransparency = 1
+rainbowLabel.TextScaled = true
+rainbowLabel.Font = Enum.Font.SourceSansBold
+rainbowLabel.Text = "Сделано из Бекзат"
+rainbowLabel.TextStrokeTransparency = 0.6
+
+task.spawn(function()
+    local hue = 0
+    while rainbowLabel.Parent do
+        hue = (hue + 1) % 360
+        rainbowLabel.TextColor3 = Color3.fromHSV(hue/360, 1, 1)
+        task.wait(0.05)
+    end
+end)
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 120)
+frame.Position = UDim2.new(1, -260, 0, 10)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BackgroundTransparency = 0.2
+frame.Parent = ScreenGui
+
+local textBox = Instance.new("TextBox")
+textBox.Size = UDim2.new(0, 200, 0, 40)
+textBox.Position = UDim2.new(0, 25, 0, 10)
+textBox.PlaceholderText = "Введи ID анимации"
+textBox.TextScaled = true
+textBox.Parent = frame
+
+local playButton = Instance.new("TextButton")
+playButton.Size = UDim2.new(0, 100, 0, 30)
+playButton.Position = UDim2.new(0, 25, 0, 60)
+playButton.Text = "▶ Запустить"
+playButton.Parent = frame
+
+local stopButton = Instance.new("TextButton")
+stopButton.Size = UDim2.new(0, 100, 0, 30)
+stopButton.Position = UDim2.new(0, 135, 0, 60)
+stopButton.Text = "⛔ Остановить"
+stopButton.Parent = frame
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -35, 0, 5)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.new(1, 0, 0)
+closeButton.Parent = frame
+
+local animTrack
+
+playButton.MouseButton1Click:Connect(function()
+    local id = textBox.Text
+    if id ~= "" then
+        local character = player.Character or player.CharacterAdded:Wait()
+        local humanoid = character:WaitForChild("Humanoid")
+        if animTrack then
+            animTrack:Stop()
+        end
+        local animation = Instance.new("Animation")
+        animation.AnimationId = "rbxassetid://" .. id
+        animTrack = humanoid:LoadAnimation(animation)
+        animTrack:Play()
+    end
+end)
+
+stopButton.MouseButton1Click:Connect(function()
+    if animTrack then
+        animTrack:Stop()
+    end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
